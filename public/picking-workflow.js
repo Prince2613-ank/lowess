@@ -539,8 +539,19 @@ function renderPickingStats() {
 
 function renderCartCards() {
     const selected = picking.store.settings.selectedCart;
-    pk$("picking-carts").replaceChildren(...picking.store.carts.map((cart) => {
+    // Carts with no orders are idle and hidden; orders are assigned from the queue below.
+    const busy = picking.store.carts.filter((cart) => cart.orders.length);
+    if (!busy.length) {
+        pk$("picking-carts").replaceChildren(h("p", { className: "picking-empty picking-carts-empty" }, "No carts have open orders. Assign orders from the queue below."));
+        return;
+    }
+    pk$("picking-carts").replaceChildren(...busy.map((cart) => {
         const summary = picking.store.cartSummary(cart);
+        // Only the orders still being picked; fully picked ones wait to be packed.
+        const open = summary.orders.filter((order) => { const p = picking.store.progress(order); return p.pickedLines < p.lines; });
+        const left = summary.total - summary.picked;
+        const ids = open.map((order) => order.order_id);
+        const meta = open.length ? `${left} item${left === 1 ? "" : "s"} left` : "All picked · ready to pack";
         return h("button", {
             type: "button", className: `picking-cart-card${cart.cart_id === selected ? " selected" : ""}`,
             style: { "--cart": cart.color }, dataset: { cartId: cart.cart_id }, "aria-pressed": String(cart.cart_id === selected),
@@ -548,7 +559,8 @@ function renderCartCards() {
         },
         h("span", { className: "picking-cart-name" }, cartDot(cart), cart.name),
         h("span", { className: "picking-cart-picker" }, cart.picker),
-        h("span", { className: "picking-cart-meta" }, `${summary.orders.length} order${summary.orders.length === 1 ? "" : "s"} · ${summary.picked}/${summary.total} items`),
+        ids.length ? h("span", { className: "picking-cart-orders", title: ids.join(", ") }, ids.map((id, i) => h("span", {}, i < ids.length - 1 ? `${id},` : id))) : null,
+        h("span", { className: "picking-cart-meta" }, meta),
         miniProgress(summary.percent, cart.color),
         statusBadge(summary.status));
     }));

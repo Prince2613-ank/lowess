@@ -88,8 +88,12 @@ def test_order_picking_routes_picks_and_persists():
             # 3/4/5. Fifteen orders, three carts, Cart 01 batches several orders.
             assert await page.evaluate("picking.store.orders.length") == 15
             assert await page.locator('#picking-order-body tr').count() == 15
-            assert await page.locator('.picking-cart-card').count() == 3
+            assert await page.evaluate("picking.store.carts.length") == 3
             assert await page.evaluate("picking.store.cart('CART-01').orders.length") == 3
+            # Cards show only carts with orders (idle Cart 03 is hidden), listing their open orders.
+            assert await page.locator('.picking-cart-card').count() == 2
+            assert await page.locator('.picking-cart-card[data-cart-id="CART-03"]').count() == 0
+            assert await page.locator('.picking-cart-card[data-cart-id="CART-01"] .picking-cart-orders').inner_text() == 'ORD-1001,\nORD-1002,\nORD-1003'
 
             # 6. Every order line points at an existing linked rack and inventory SKU.
             missing = await page.evaluate("""() => picking.store.orders.flatMap(o => o.lines).filter(l =>
@@ -154,6 +158,7 @@ def test_order_picking_routes_picks_and_persists():
 
             # 10. One rack serving several orders: separate lines and allocations per order.
             shared = await page.evaluate("""() => { picking.store.assign(picking.store.orders.filter(o => picking.store.status(o) === 'Pending').map(o => o.order_id), 'CART-03');
+                refreshPicking();
                 return picking.store.stops('CART-03').filter(s => new Set(s.lines.map(e => e.order_id)).size > 1).map(s => ({ rack: s.rack_id, orders: s.lines.map(e => e.order_id) })); }""")
             assert shared, 'expected a rack shared by several orders on Cart 03'
             await page.locator('.picking-cart-card[data-cart-id="CART-03"]').click()

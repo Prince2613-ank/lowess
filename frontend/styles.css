@@ -546,6 +546,7 @@ i.risk-high { background: #d03b3b; } i.risk-medium { background: #fab219; } i.ri
 .picking-toggle { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--inv-muted); cursor: pointer; }
 
 .picking-carts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.picking-carts-empty { grid-column: 1 / -1; margin: 0; }
 .picking-cart-card {
     display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 8px 9px;
     background: var(--inv-surface); border: 1px solid var(--inv-border); border-top: 3px solid var(--cart); border-radius: 8px;
@@ -555,6 +556,8 @@ i.risk-high { background: #d03b3b; } i.risk-medium { background: #fab219; } i.ri
 .picking-cart-card.selected { outline: 2px solid var(--cart); outline-offset: -1px; background: #f8fbff; }
 .picking-cart-name { display: flex; align-items: center; gap: 5px; font-weight: 700; color: var(--inv-text); }
 .picking-cart-picker, .picking-cart-meta, .picking-muted { font-size: 11px; color: var(--inv-muted); }
+.picking-cart-orders { display: flex; flex-wrap: wrap; column-gap: 4px; font-size: 11px; font-weight: 600; color: var(--inv-text); }
+.picking-cart-orders span { white-space: nowrap; }
 .picking-cart-card .picking-progress { width: 100%; }
 .picking-cart-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .picking-cart-label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
