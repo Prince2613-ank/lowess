@@ -383,6 +383,7 @@ async function onInventoryMapRendered(store, alignedData, sourceData) {
     if (typeof onForecastStoreReady === "function") onForecastStoreReady();
     if (typeof onActivityStoreReady === "function") onActivityStoreReady(store, alignedData, sourceData);
     if (typeof onBeaconStoreReady === "function") onBeaconStoreReady(store, alignedData, sourceData);
+    if (typeof onDevicesStoreReady === "function") onDevicesStoreReady();
 }
 
 function clearInventoryLayer() {
@@ -565,6 +566,7 @@ function renderDetails() {
                 h("td", { className: "sku" }, product.sku),
                 h("td", { className: "num" }, formatNumber(product.stock_quantity))))),
             h("tfoot", {}, h("tr", {}, h("td", { colspan: "2" }, "Total stock (units)"), h("td", { className: "num" }, formatNumber(rack.stock_quantity))))),
+        typeof deviceRackHistoryNode === "function" ? deviceRackHistoryNode(rack.rack_id) : null,
         h("div", { className: "inventory-edit" },
             h("div", { className: "inventory-edit-title" }, "Adjust inventory"),
             h("label", { className: "inventory-edit-row" }, h("span", {}, "Product"), productSelect),

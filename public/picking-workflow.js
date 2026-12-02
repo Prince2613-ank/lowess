@@ -417,7 +417,12 @@ function resetPickingData() {
     picking.detailsOrderId = null;
     picking.plans.clear();
     picking.newOrders.clear();
-    afterStockChange(picking.store.reset(inventory.model));
+    afterStockChange(viaDevice("reset", {}, () => picking.store.reset(inventory.model)));
+}
+
+// Stock moved by picks is logged against the device that made it (devices.js).
+function viaDevice(kind, info, run) {
+    return typeof recordDeviceMovement === "function" ? recordDeviceMovement(kind, info, run) : run();
 }
 
 function afterStockChange(result) {
@@ -437,14 +442,14 @@ function selectCart(cartId) {
 }
 
 function pickLine(orderId, lineNo) {
-    const result = picking.store.pickLine(orderId, lineNo, inventory.model);
+    const result = viaDevice("pick", { orderId, lineNo }, () => picking.store.pickLine(orderId, lineNo, inventory.model));
     // Checked against the cart's beacon position before the checklist redraws.
     if (result.ok && typeof onBeaconPick === "function") onBeaconPick(orderId, lineNo);
     afterStockChange(result);
 }
 
 function undoLine(orderId, lineNo) {
-    afterStockChange(picking.store.undoLine(orderId, lineNo, inventory.model));
+    afterStockChange(viaDevice("undo", { orderId, lineNo }, () => picking.store.undoLine(orderId, lineNo, inventory.model)));
 }
 
 // "Mark Item Picked": the next unpicked line at the next stop on the route.
@@ -467,7 +472,12 @@ function completeOrder(orderId) {
 }
 
 function handToDriver(orderId = null) {
-    setPickingMessage(picking.store.handToDriver(orderId));
+    const store = picking.store;
+    const ids = orderId ? [orderId] : store.orders.map((o) => o.order_id).filter((id) => store.isCompleted(id) && !store.isDispatched(id));
+    const result = store.handToDriver(orderId);
+    setPickingMessage(result);
+    // The driver hand-off door's RFID reader logs each order going out.
+    if (result.ok && typeof onDeviceDispatch === "function") onDeviceDispatch(ids);
     refreshPicking();
 }
 
@@ -517,6 +527,7 @@ function renderPickingPanel() {
     renderCartDetail();
     renderOrderQueue();
     renderOrderDetails();
+    if (typeof onPickingRendered === "function") onPickingRendered();
 }
 
 function renderPickingStats() {
@@ -759,6 +770,7 @@ const OPS_TABS = {
     forecast: { button: "ops-tab-forecast", panel: "forecast-tab", title: "Demand Forecast" },
     activity: { button: "ops-tab-activity", panel: "activity-tab", title: "Picking Activity" },
     tracking: { button: "ops-tab-tracking", panel: "tracking-tab", title: "Live Tracking" },
+    devices: { button: "ops-tab-devices", panel: "devices-tab", title: "Store Devices" },
 };
 
 function setOpsTab(tab) {
@@ -773,6 +785,7 @@ function setOpsTab(tab) {
     if (typeof onOpsTabChanged === "function") onOpsTabChanged(picking.tab);
     if (typeof onActivityTabChanged === "function") onActivityTabChanged(picking.tab);
     if (typeof onTrackingTabChanged === "function") onTrackingTabChanged(picking.tab);
+    if (typeof onDevicesTabChanged === "function") onDevicesTabChanged(picking.tab);
 }
 
 function wirePickingPanel() {
@@ -781,6 +794,7 @@ function wirePickingPanel() {
     pk$("ops-tab-forecast")?.addEventListener("click", () => setOpsTab("forecast"));
     pk$("ops-tab-activity")?.addEventListener("click", () => setOpsTab("activity"));
     pk$("ops-tab-tracking")?.addEventListener("click", () => setOpsTab("tracking"));
+    pk$("ops-tab-devices")?.addEventListener("click", () => setOpsTab("devices"));
     const order = Object.keys(OPS_TABS);
     for (const tab of document.querySelectorAll(".ops-tabs [role=tab]")) {
         tab.addEventListener("keydown", (event) => {

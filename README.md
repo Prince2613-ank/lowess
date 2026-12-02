@@ -705,6 +705,37 @@ and it runs only while the Tracking or Picking tab is open: in real time (the
 clock is the time of day), or fast-forwarded 4x or 10x for a demo.
 Checks: `tests/test_beacon_tracking_browser.py`.
 
+## Store devices and scan-to-pick
+
+The **Devices** tab (`frontend/devices.js`) lists the devices that record stock
+movements in a store and logs every movement against the device that made it:
+
+* **Handheld scanners** - one per picking cart (online picks), plus Receiving
+  (put-away), Returns and the sales floor (cycle counts);
+* **Checkout lanes** (6 staffed + 2 self-checkout) - store sales;
+* **RFID portals** at the dock door (deliveries in) and the driver hand-off door
+  (online orders out);
+* **Cart beacon tags** (the Tracking tab) and the **back-office computer**
+  (manual edits on the Inventory tab).
+
+The log is built by watching the Rack Inventory model: each stock change is
+compared with the last stock seen and logged with its device, rack, SKU, units
+and stock left. It is kept per store in `localStorage` (last 400 movements);
+a store opened for the first time gets two hours of earlier activity. Checkout
+sales, receiving, returns and cycle counts are **simulated** while a store is
+open (a sale every 20-60 s; receiving, returns and counts every few minutes)
+and change stock through the inventory model like any edit. Each rack's latest
+movements show in its Rack details.
+
+**Scan to pick** (Picking tab) is real input: scan the rack label, then the
+product barcode (the SKU), for the selected cart. It takes a USB / Bluetooth
+barcode scanner (keyboard input + Enter), a typed code, or the camera (the
+browser's `BarcodeDetector` where it supports Code 128, else ZXing, vendored in
+`frontend/vendor/zxing`; the camera needs HTTPS or localhost). A wrong rack or
+product is refused with a beep. **Labels** opens printable Code 128 labels
+(JsBarcode, vendored in `frontend/vendor/jsbarcode`) for the cart's remaining
+racks and products. Checks: `tests/test_devices_browser.py`.
+
 ## Demand forecast
 
 The **Forecast** tab in the store panel (`frontend/forecast.js`) lists the SKUs

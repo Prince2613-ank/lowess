@@ -9,7 +9,7 @@
         rel="stylesheet"
         href="vendor/maplibre-gl/maplibre-gl.css"
     />
-    <link rel="stylesheet" href="styles.css?v=inventory-37" />
+    <link rel="stylesheet" href="styles.css?v=inventory-38" />
 </head>
 <body>
     <div id="topbar">
@@ -45,6 +45,7 @@
             <button type="button" role="tab" id="ops-tab-forecast" aria-controls="forecast-tab" aria-selected="false" title="SKU demand forecast">Forecast</button>
             <button type="button" role="tab" id="ops-tab-activity" aria-controls="activity-tab" aria-selected="false" title="Picking activity heatmap">Activity</button>
             <button type="button" role="tab" id="ops-tab-tracking" aria-controls="tracking-tab" aria-selected="false" title="Live BLE beacon tracking of carts and staff">Tracking</button>
+            <button type="button" role="tab" id="ops-tab-devices" aria-controls="devices-tab" aria-selected="false" title="Store devices and the stock movements they record">Devices</button>
         </div>
         <div id="inventory-tab" role="tabpanel" aria-labelledby="ops-tab-inventory">
         <p id="inventory-message" class="inventory-message" role="status"></p>
@@ -119,6 +120,21 @@
                         <label class="picking-toggle"><input type="checkbox" id="picking-show-all" /> Show all cart routes</label>
                     </div>
                     <div id="picking-carts" class="picking-carts"></div>
+                </section>
+                <section id="picking-scan" class="inventory-section picking-scan" aria-labelledby="picking-scan-title">
+                    <div class="inventory-list-head">
+                        <h3 id="picking-scan-title">Scan to pick</h3>
+                        <span id="picking-scan-device"></span>
+                    </div>
+                    <p class="tracking-hint">Scan the rack label, then the product barcode. Works with a USB or Bluetooth barcode scanner, the camera, or a code typed in and Enter.</p>
+                    <form id="picking-scan-form" class="picking-scan-row" autocomplete="off">
+                        <input id="picking-scan-input" class="picking-input" type="text" placeholder="Scan or type a code" aria-label="Barcode" enterkeyhint="go" />
+                        <button type="submit">Enter</button>
+                        <button type="button" id="picking-scan-camera">Camera</button>
+                        <button type="button" id="picking-scan-labels" title="Print barcode labels for this cart's racks and products">Labels</button>
+                    </form>
+                    <div id="picking-scan-video-wrap" class="picking-scan-video" hidden><video id="picking-scan-video" playsinline muted></video></div>
+                    <p id="picking-scan-status" class="picking-scan-status" role="status" aria-live="polite"></p>
                 </section>
                 <section id="picking-cart-detail" class="picking-cart-detail" aria-label="Selected cart"></section>
                 <section class="inventory-section" aria-labelledby="picking-queue-title">
@@ -328,6 +344,64 @@
                 </details>
             </div>
         </div>
+        <div id="devices-tab" role="tabpanel" aria-labelledby="ops-tab-devices" hidden>
+            <p id="devices-message" class="inventory-message" role="status" hidden></p>
+            <div id="devices-content" hidden>
+                <p class="tracking-sim-note"><strong>Every stock movement is a scan.</strong> Checkouts, handheld scanners and RFID readers record what moves, from which rack, and who moved it. Checkout, receiving, returns and count activity here is simulated; scan-to-pick on the Picking tab works with a real scanner or camera.</p>
+                <section class="activity-stats" id="devices-stats" aria-label="Devices today"></section>
+
+                <section class="tracking-section" aria-labelledby="devices-list-title">
+                    <h3 class="tracking-title" id="devices-list-title">Devices</h3>
+                    <p class="tracking-hint">Every device in this store, where it is and when it last reported. Click a device to see only its movements.</p>
+                    <div class="forecast-horizon tracking-event-filter" id="devices-type-filter" role="group" aria-label="Device type">
+                        <button type="button" data-type="all">All</button>
+                        <button type="button" data-type="handheld">Handhelds</button>
+                        <button type="button" data-type="pos">Checkouts</button>
+                        <button type="button" data-type="rfid">RFID</button>
+                        <button type="button" data-type="tag">Cart tags</button>
+                    </div>
+                    <div class="inventory-table-wrap">
+                        <table class="inventory-table devices-table">
+                            <thead><tr><th>Device</th><th>Where</th><th>Status</th><th class="num">Battery</th></tr></thead>
+                            <tbody id="devices-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="tracking-section" aria-labelledby="devices-log-title">
+                    <div class="forecast-list-head tracking-events-head">
+                        <h3 class="tracking-title" id="devices-log-title">Stock movements</h3>
+                        <span id="devices-log-count"></span>
+                    </div>
+                    <p class="tracking-hint">Newest first: what moved, on which rack, by which device. Click one to see the rack on the map.</p>
+                    <div class="forecast-horizon tracking-event-filter" id="devices-log-filter" role="group" aria-label="Movement type">
+                        <button type="button" data-filter="all">All</button>
+                        <button type="button" data-filter="sale">Sales</button>
+                        <button type="button" data-filter="pick">Picks</button>
+                        <button type="button" data-filter="receive">Receiving</button>
+                        <button type="button" data-filter="return">Returns</button>
+                        <button type="button" data-filter="count">Counts</button>
+                        <button type="button" data-filter="adjust">Edits</button>
+                    </div>
+                    <p id="devices-log-device" class="devices-log-device" hidden></p>
+                    <ol id="devices-log" class="tracking-events devices-log"></ol>
+                </section>
+
+                <details class="tracking-about">
+                    <summary>How stock is recorded</summary>
+                    <ul class="devices-how">
+                        <li><strong>Checkout lanes</strong> scan each item sold; it comes off the rack that holds it.</li>
+                        <li><strong>Picker handhelds</strong> scan the rack label, then each product, for online orders; a wrong rack or product is refused.</li>
+                        <li><strong>Receiving</strong>: the dock door RFID portal reads the delivery, and the receiving handheld scans each case onto its rack.</li>
+                        <li><strong>Returns</strong> are scanned back to stock after inspection.</li>
+                        <li><strong>Cycle counts</strong>: the floor handheld counts a rack and corrects the system when items are missing.</li>
+                        <li><strong>Orders out</strong>: the driver hand-off door RFID portal reads each order leaving.</li>
+                        <li><strong>Manual edits</strong> on the Inventory tab are logged against the back-office computer.</li>
+                    </ul>
+                </details>
+                <p id="devices-storage-note" class="picking-warning" hidden>This browser is blocking local storage, so the movement log will be lost on refresh.</p>
+            </div>
+        </div>
     </aside>
 
     <section id="selection-info" class="collapsible-panel" aria-live="polite" hidden>
@@ -367,15 +441,16 @@
     <script src="app.js?v=maplibre-21"></script>
     <script src="directory.js?v=maplibre-11"></script>
     <script src="inventory-data.js?v=inventory-12"></script>
-    <script src="inventory.js?v=inventory-24"></script>
+    <script src="inventory.js?v=inventory-25"></script>
     <script src="indoor-routing.js?v=picking-8"></script>
     <script src="order-management.js?v=picking-3"></script>
-    <script src="picking-workflow.js?v=picking-17"></script>
+    <script src="picking-workflow.js?v=picking-18"></script>
     <script src="store-zones.js?v=zones-11"></script>
     <script src="store-3d.js?v=store3d-2"></script>
     <script src="forecast.js?v=forecast-3"></script>
     <script src="activity.js?v=activity-5"></script>
     <script src="beacon-sim.js?v=beacons-3"></script>
     <script src="beacon-tracking.js?v=beacons-11"></script>
+    <script src="devices.js?v=devices-1"></script>
 </body>
 </html>

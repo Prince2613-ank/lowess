@@ -118,7 +118,7 @@ def test_tracking_tab_positions_scans_and_verifies_picks():
             await page.evaluate("tracking.running = false")      # the test steps the simulation itself
 
             # Fifth tab: beacons and every cart and staff member on the map.
-            assert await page.locator(".ops-tabs [role=tab]").count() == 5
+            assert await page.locator(".ops-tabs [role=tab]").count() == 6
             await page.locator("#ops-tab-tracking").click()
             assert await page.locator("#inventory-title").inner_text() == "Live Tracking"
             assert await page.locator(".tracking-beacon").count() == len(beacons)
