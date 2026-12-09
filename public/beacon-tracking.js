@@ -748,10 +748,6 @@ function renderTrackingMap() {
 /* Panel                                                                   */
 /* ---------------------------------------------------------------------- */
 
-function trackingTile(label, value, caption, id) {
-    return h("div", { className: "activity-stat" }, h("strong", { id }, value), h("span", {}, label), h("small", { id: `${id}-caption` }, caption));
-}
-
 const median = (values) => {
     if (!values.length) return null;
     const sorted = values.slice().sort((a, b) => a - b);
@@ -935,27 +931,6 @@ function renderBeaconTable() {
     for (const cell of body.querySelectorAll("[data-heard]")) cell.textContent = String(heardBy.get(cell.dataset.heard) || 0);
 }
 
-function renderTrackingStats() {
-    const coverage = tracking.data.coverage;
-    const live = tracking.tags.filter((tag) => tag.est && tag.est.confidence !== "lost");
-    const accuracy = median(live.map((tag) => tag.est.accuracy));
-    const error = median(tracking.check.errors);
-    const zoneMatch = tracking.check.zoneScans ? Math.round((tracking.check.zoneHits / tracking.check.zoneScans) * 100) : null;
-    const carts = tracking.tags.filter((t) => t.kind === "cart").length;
-    const set = (id, value, caption) => { tr$(id).textContent = value; if (caption != null) tr$(`${id}-caption`).textContent = caption; };
-    if (!tr$("tracking-stat-beacons")) {
-        tr$("tracking-stats").replaceChildren(
-            trackingTile("Beacons", "", "", "tracking-stat-beacons"),
-            trackingTile("Tracked", "", "", "tracking-stat-tags"),
-            trackingTile("Median accuracy", "", "", "tracking-stat-accuracy"),
-            trackingTile("Actual error (sim)", "", "", "tracking-stat-error"));
-    }
-    set("tracking-stat-beacons", `${tracking.signal.beacons.length} + ${formatNumber(tracking.signal.rackBeacons.length)}`, "ceiling + rack beacons");
-    set("tracking-stat-tags", `${live.length} / ${tracking.tags.length}`, `${carts} carts · ${tracking.tags.length - carts} staff`);
-    set("tracking-stat-accuracy", accuracy == null ? "—" : `±${metres(accuracy)}`, "68% circle");
-    set("tracking-stat-error", error == null ? "—" : metres(error), zoneMatch == null ? "median, vs true position" : `median · zone right ${zoneMatch}% of scans`);
-}
-
 function renderTrackingLive(force = false) {
     // The picking tab's cart detail shows the cart's beacon position too.
     const fix = tr$("picking-beacon-fix");
@@ -963,7 +938,6 @@ function renderTrackingLive(force = false) {
     if (!trackingActive() || !trackingReady()) return;
     tr$("tracking-clock").textContent = !tracking.running ? `Paused · ${simClock()}`
         : tracking.speed === 1 ? `Real time · ${simClock()}` : `Fast-forward ${tracking.speed}× · ${simClock()}`;
-    renderTrackingStats();
     updateTagRows();
     renderTagDetail();
     renderScans();

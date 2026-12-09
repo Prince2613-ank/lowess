@@ -136,7 +136,6 @@ def test_tracking_tab_positions_scans_and_verifies_picks():
             assert await page.evaluate("tracking.tags.some(t => t.est.source === 'rack')")
             assert await page.evaluate("state.map.getSource('tracking-rack-beacons')._data.features.length") == len(json.loads((DATA / "beacons" / f"{STORE_ID}.json").read_text(encoding="utf-8"))["rack_beacons"])
             assert await page.evaluate("tracking.events.filter(e => e.kind === 'zone').length") > 0
-            assert "±" in await page.locator("#tracking-stat-accuracy").inner_text()
 
             # True position (simulation only) can be switched off.
             await page.locator("#tracking-show-truth").uncheck()
