@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
 PUBLIC = ROOT / "public"
-PAGE_SUFFIXES = {".html", ".js", ".css"}
+PAGE_SUFFIXES = {".html", ".js", ".css", ".png"}
 VENDOR_DIRS = ["maplibre-gl", "jsbarcode", "zxing"]
 
 

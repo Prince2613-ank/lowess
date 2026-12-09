@@ -133,23 +133,26 @@ html, body {
 /* Layer panel                                                            */
 /* ---------------------------------------------------------------------- */
 
-#layer-panel {
-    position: absolute;
-    top: 66px;
-    left: 12px;
-    width: 190px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-    padding: 12px 14px;
-    z-index: 1000;
-    font-size: 13px;
-}
+/* The layer list lives in the slide-out drawer opened from the top bar. */
+#layer-panel { font-size: 13px; }
 
-#layer-panel h3 {
-    margin: 0 0 8px 0;
-    font-size: 13px;
+/* Drawer buttons sit in the map's left control column, under zoom and 3D. */
+.maplibregl-ctrl-group .drawer-toggle { display: flex; align-items: center; justify-content: center; color: #1f2d3d; }
+.maplibregl-ctrl-group .drawer-toggle[aria-expanded="true"] { background: #dbeafe; color: #063b71; }
+
+#side-drawer, #directory {
+    position: absolute; top: 56px; bottom: 0; left: 0; width: 280px; max-width: 86vw; box-sizing: border-box;
+    overflow-y: auto; padding: 16px; background: #fff; color: #0f172a; z-index: 1100;
+    border-right: 1px solid #d8e0ec; box-shadow: 4px 0 16px rgba(15, 23, 42, 0.18);
+    transform: translateX(-100%); visibility: hidden; transition: transform 0.22s ease, visibility 0s linear 0.22s;
 }
+#side-drawer.open, #directory.open { transform: translateX(0); visibility: visible; transition: transform 0.22s ease; }
+.drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.drawer-title { margin: 0; font-size: 16px; color: #063b71; }
+.drawer-heading { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #5b6b80; }
+#drawer-scrim { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; z-index: 1090; background: rgba(15, 23, 42, 0.25); }
+#drawer-scrim[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .slide-drawer, .slide-drawer.open { transition: none; } }
 
 .layer-row {
     display: flex;
@@ -171,9 +174,9 @@ html, body {
     pointer-events: none;
 }
 
-#map { left: 310px; }
-#directory { position: absolute; top: 56px; left: 0; bottom: 0; width: 310px; box-sizing: border-box; padding: 22px 18px; overflow-y: auto; background: #f7f9fc; border-right: 1px solid #d8e0ec; }
-#directory h1 { font-size: 23px; color: #063b71; margin: 0 0 20px; }
+#directory { width: 280px; padding: 20px 18px; background: #f7f9fc; }
+#directory .drawer-header { margin-bottom: 8px; }
+#directory h1 { font-size: 23px; color: #063b71; margin: 0; }
 #directory label { display: block; font-size: 12px; font-weight: 600; margin: 12px 0 6px; }
 #directory [hidden] { display: none; }
 #directory input, #directory select { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #becbda; border-radius: 5px; background: white; }
@@ -184,15 +187,12 @@ html, body {
 .store-result strong { color: #064a87; }
 .store-result span, .store-result small { color: #52677f; }
 .store-result[aria-pressed=true] { border: 2px solid #0878c9; background: #edf7ff; padding: 13px 11px; }
-#selection-info { position: absolute; left: 365px; top: 70px; right: 250px; z-index: 900; padding: 14px; border-radius: 7px; background: white; box-shadow: 0 2px 8px #0002; max-width: 600px; }
+#selection-info { position: absolute; left: 12px; top: 70px; right: 250px; z-index: 900; padding: 14px; border-radius: 7px; background: white; box-shadow: 0 2px 8px #0002; max-width: 600px; }
 #selection-info.collapsed { padding: 8px 12px; }
 #selection-info.collapsed .panel-body,
-#layer-panel.collapsed .panel-body,
 .collapsible-panel.collapsed .panel-body { display: none; }
 #selected-address, #map-status { font-size: 13px; margin-top: 5px; }
 #map-status { color: #52677f; }
-#layer-panel { left: auto; right: 12px; }
-#layer-panel.collapsed { padding: 8px 12px; }
 .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .panel-title { font-weight: 700; color: #0f172a; }
 .panel-toggle { width: 26px; height: 26px; border: 1px solid #d5dce7; border-radius: 4px; background: #f8fafc; color: #0f172a; cursor: pointer; font-weight: 700; font-size: 16px; line-height: 1; padding: 0; }
@@ -202,17 +202,11 @@ html, body {
 .collapsible-panel.collapsed h3.panel-title { margin: 0; }
 #selection-info button, #more-stores { padding: 6px 10px; margin-top: 8px; border: 1px solid #becbda; border-radius: 4px; cursor: pointer; background: white; color: #064a87; }
 @media(max-width: 800px) {
-  #directory { width: 230px; padding: 14px 10px; }
-  #map { left: 230px; }
-  #selection-info { left: 280px; right: 12px; }
-  #layer-panel { top: auto; bottom: 12px; }
+  #selection-info { left: 12px; right: 12px; }
   #topbar > span { display: none; }
 }
 @media(max-width: 520px) {
-  #directory { bottom: auto; height: 240px; width: 100%; }
-  #map { top: 296px; left: 0; }
-  #selection-info { top: 308px; left: 56px; }
-  #layer-panel { width: 155px; font-size: 11px; }
+  #selection-info { top: 70px; left: 12px; }
 }
 
 /* ---------------------------------------------------------------------- */
@@ -251,7 +245,6 @@ html, body {
     font-size: 13px;
 }
 body.inventory-open #map { right: var(--inv-panel-width); }
-body.inventory-open #layer-panel { right: calc(var(--inv-panel-width) + 12px); }
 
 .inventory-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .inventory-header h2 { margin: 0; font-size: 18px; color: var(--inv-navy); letter-spacing: -0.01em; }
@@ -685,12 +678,10 @@ i.risk-high { background: #d03b3b; } i.risk-medium { background: #fab219; } i.ri
     :root { --inv-panel-width: 360px; }
 }
 @media (max-width: 800px) {
-    body.inventory-open #map { left: 230px; }
     :root { --inv-panel-width: 300px; }
 }
 @media (max-width: 520px) {
-    body.inventory-open #map { left: 0; }
-    #inventory-panel { top: 296px; width: 100%; }
+    #inventory-panel { width: 100%; }
     .inventory-stats { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -894,3 +885,21 @@ i.risk-high { background: #d03b3b; } i.risk-medium { background: #fab219; } i.ri
 .devices-how { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.5; color: var(--inv-text); }
 .device-rack-history { margin-top: 12px; }
 .device-rack-history .tracking-events { max-height: 220px; }
+
+/* Right-hand group in the top bar: region and page links. */
+#topbar .topbar-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+#topbar .topbar-right .brand-region { margin: 0; padding: 0 12px 0 0; border-left: 0; border-right: 1px solid rgba(255, 255, 255, 0.45); }
+#topbar .topbar-right .topnav { margin-left: 0; }
+
+/* Flodata logo, left of the page heading. */
+#topbar .topbar-logo { display: inline-flex; align-items: center; padding-right: 14px; margin-right: 2px; border-right: 1px solid rgba(255, 255, 255, 0.35); text-decoration: none; color: #fff; }
+#topbar .topbar-logo img { display: block; height: 38px; width: auto; mix-blend-mode: lighten; /* the logo file has a dark backdrop */ }
+#topbar .topbar-logo-text { font-weight: 800; letter-spacing: 0.12em; font-size: 15px; line-height: 1; }
+#topbar .topbar-logo-text small { display: block; margin-top: 3px; font-size: 8px; font-weight: 600; letter-spacing: 0.3em; text-align: right; }
+
+/* Page links are icon buttons. */
+#topbar .topnav a { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; }
+
+/* Flodata logo: a white version of the artwork, straight on the bar. */
+#topbar .topbar-logo { padding-right: 14px; margin: 0 2px 0 0; background: none; border-right: 1px solid rgba(255, 255, 255, 0.35); }
+#topbar .topbar-logo img { height: 44px; mix-blend-mode: normal; }

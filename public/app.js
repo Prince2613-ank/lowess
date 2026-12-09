@@ -233,6 +233,59 @@ function applyPanelCollapseState(panelId, collapsed) {
     }
 }
 
+const DRAWERS = {
+    directory: { panel: 'directory', toggle: 'directory-toggle', close: 'directory-close', open: 'Open store finder', shut: 'Close store finder' },
+    layers: { panel: 'side-drawer', toggle: 'drawer-toggle', close: 'drawer-close', open: 'Open map layers', shut: 'Close map layers' },
+};
+
+// Opens or closes a slide-out drawer; only one is open at a time.
+function setDrawer(name, open) {
+    const scrim = document.getElementById('drawer-scrim');
+    for (const [key, def] of Object.entries(DRAWERS)) {
+        const panel = document.getElementById(def.panel);
+        const toggle = document.getElementById(def.toggle);
+        if (!panel || !toggle) continue;
+        const show = key === name && open;
+        const wasOpen = panel.classList.contains('open');
+        panel.classList.toggle('open', show);
+        panel.toggleAttribute('inert', !show);
+        panel.setAttribute('aria-hidden', String(!show));
+        toggle.setAttribute('aria-expanded', String(show));
+        toggle.setAttribute('aria-label', show ? def.shut : def.open);
+        if (show && !wasOpen) document.getElementById(def.close).focus();
+        else if (!show && wasOpen && panel.contains(document.activeElement)) toggle.focus();
+    }
+    if (scrim) scrim.hidden = !(open && DRAWERS[name]);
+}
+
+// Puts the store-finder and layers buttons into the map's left control column.
+function addDrawerControl() {
+    const holder = document.getElementById('drawer-buttons');
+    if (!state.map || !holder || state.drawerControl) return;
+    state.drawerControl = {
+        onAdd() {
+            this.el = document.createElement('div');
+            this.el.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+            this.el.append(...holder.children);
+            return this.el;
+        },
+        onRemove() { this.el.remove(); },
+    };
+    state.map.addControl(state.drawerControl, 'top-left');
+}
+
+function wireSideDrawer() {
+    for (const [name, def] of Object.entries(DRAWERS)) {
+        const panel = document.getElementById(def.panel);
+        if (!panel) continue;
+        document.getElementById(def.toggle).addEventListener('click', () => setDrawer(name, !panel.classList.contains('open')));
+        document.getElementById(def.close).addEventListener('click', () => setDrawer(name, false));
+    }
+    const scrim = document.getElementById('drawer-scrim');
+    if (scrim) scrim.addEventListener('click', () => setDrawer(null, false));
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setDrawer(null, false); });
+}
+
 function wireCollapsiblePanels() {
     document.querySelectorAll('.panel-toggle').forEach((button) => {
         const panelId = button.dataset.panel;
@@ -367,6 +420,7 @@ function initMap() {
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+    window.setTimeout(addDrawerControl, 1500); // normally added right after the 3D button
 
     map.on("zoomend", updateZoomVisibility);
     // Store details (doors, area names, route stops) only once the store fills the view,
@@ -665,6 +719,7 @@ function wireLayerControls() {
 
 document.addEventListener("DOMContentLoaded", async () => {
     wireCollapsiblePanels();
+    wireSideDrawer();
     try {
         await initMap();
     } catch (err) {

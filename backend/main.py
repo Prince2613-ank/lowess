@@ -625,4 +625,14 @@ app.mount("/static/geojson", StaticFiles(directory=str(GEOJSON_DIR)), name="geoj
 # Static frontend
 # ---------------------------------------------------------------------------
 
+@app.middleware("http")
+async def revalidate_pages(request, call_next):
+    """Pages and scripts are re-checked on every load, so a UI change never shows a stale cached copy."""
+    response = await call_next(request)
+    path = request.url.path
+    if not path.startswith("/api/") and (path.endswith((".html", ".js", ".css", ".png")) or path.endswith("/")):
+        response.headers.setdefault("Cache-Control", "no-cache")
+    return response
+
+
 app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

@@ -154,3 +154,21 @@ html, body { margin: 0; background: var(--page); color: var(--text-primary); fon
     .cmp-range { margin-left: 0; }
     #topbar .brand-region { display: none; }
 }
+
+/* Right-hand group in the top bar: region and page links. */
+#topbar .topbar-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+#topbar .topbar-right .brand-region { margin: 0; padding: 0 12px 0 0; border-left: 0; border-right: 1px solid rgba(255, 255, 255, 0.45); }
+#topbar .topbar-right .topnav { margin-left: 0; }
+
+/* Flodata logo, left of the page heading. */
+#topbar .topbar-logo { display: inline-flex; align-items: center; padding-right: 14px; margin-right: 2px; border-right: 1px solid rgba(255, 255, 255, 0.35); text-decoration: none; color: #fff; }
+#topbar .topbar-logo img { display: block; height: 38px; width: auto; mix-blend-mode: lighten; /* the logo file has a dark backdrop */ }
+#topbar .topbar-logo-text { font-weight: 800; letter-spacing: 0.12em; font-size: 15px; line-height: 1; }
+#topbar .topbar-logo-text small { display: block; margin-top: 3px; font-size: 8px; font-weight: 600; letter-spacing: 0.3em; text-align: right; }
+
+/* Page links are icon buttons. */
+#topbar .topnav a { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; }
+
+/* Flodata logo: a white version of the artwork, straight on the bar. */
+#topbar .topbar-logo { padding-right: 14px; margin: 0 2px 0 0; background: none; border-right: 1px solid rgba(255, 255, 255, 0.35); }
+#topbar .topbar-logo img { height: 44px; mix-blend-mode: normal; }

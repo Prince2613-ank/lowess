@@ -259,7 +259,7 @@ function renderDirectory() {
         const subtitle = document.createElement('span'); subtitle.textContent = `${s.city || ''}, ${s.state || ''} · #${s.store_id}`;
         const status = document.createElement('small'); status.textContent = (s.map_file || s.indoor_map_status === 'success') ? 'Indoor map available' : s.indoor_map_status === 'failed' ? 'Indoor map failed' : s.indoor_map_status === 'no_indoor_map' ? 'Indoor map unavailable' : (s.state_code === 'CT' || s.state === 'CT') ? 'Checking indoor map' : 'Indoor map pending';
         button.append(title, subtitle, status);
-        button.addEventListener('click', () => loadStore(s.store_id));
+        button.addEventListener('click', () => { setDrawer('directory', false); loadStore(s.store_id); });
         fragment.append(button);
     }
     el('store-list').replaceChildren(fragment);
@@ -303,7 +303,7 @@ function renderAlignedMap(store, sourceData, fitViewport = true) {
     el('view-indoor').hidden = !valid;
     const mismatch = valid && directory.location && bounds.getCenter().distanceTo(directory.location) > 2000;
     if (fitViewport && valid && !mismatch) {
-        fitMapBounds(padBounds(bounds, 0.12), ZOOM.DEPT_LABELS);
+        fitMapBounds(padBounds(bounds, 0.12), ZOOM.DEPT_LABELS_ALL);
         console.info(`[MAP] fitBounds executed for ${store.store_id}`);
     }
     el('map-status').textContent = mismatch ? 'Indoor data uses different source coordinates. Select Indoor map to view it separately.' :

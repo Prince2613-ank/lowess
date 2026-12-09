@@ -205,6 +205,7 @@ def test_inventory_dashboard_links_racks_edits_and_persists():
 
             # 10. Visualisation off leaves the store's rack layers untouched.
             racks_before = await page.evaluate("JSON.stringify([state.layers.data.racks, state.map.getLayoutProperty('racks-fill', 'visibility')])")
+            await page.locator('#drawer-toggle').click()  # layers live in the slide-out drawer
             await page.locator('#layer-inventory').uncheck()
             assert await page.evaluate("state.map.getLayoutProperty('inventory-rack-fill', 'visibility')") == 'none'
             assert await page.locator('.inventory-rack-label').count() == 0
@@ -212,18 +213,22 @@ def test_inventory_dashboard_links_racks_edits_and_persists():
             assert await page.evaluate("JSON.stringify([state.layers.data.racks, state.map.getLayoutProperty('racks-fill', 'visibility')])") == racks_before
             await page.locator('#layer-inventory').check()
             assert await page.evaluate("state.map.getLayoutProperty('inventory-rack-fill', 'visibility')") == 'visible'
+            await page.locator('#drawer-close').click()
 
             # 8. Existing map controls still work.
             zoom = await page.evaluate("state.map.getZoom()")
             await page.locator('.maplibregl-ctrl-zoom-out').click()
             await page.wait_for_function(f"state.map.getZoom() < {zoom} && !state.map.isMoving()")
+            await page.locator('#drawer-toggle').click()
             await page.locator('#layer-department').uncheck()
             assert not await page.evaluate("isLayerVisible('departments')")
             await page.locator('#layer-department').check()
             await page.locator('#layer-satellite').uncheck()
             assert await page.evaluate("state.map.getLayoutProperty('osm', 'visibility')") == 'visible'
+            await page.locator('#drawer-close').click()
 
             # Switching store loads that store's own 30 racks.
+            await page.evaluate("setDrawer('directory', true)")  # store finder is a slide-out drawer
             await page.locator('[data-store-id="2544"]').click()
             await page.wait_for_function(f"inventory.storeId === '2544' && inventory.model && inventory.racks.size === {expected['2544']}")
             assert await page.evaluate("inventory.unlinked.length") == 0

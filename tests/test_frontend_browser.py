@@ -70,18 +70,22 @@ def test_frontend_switch_search_filters_layers_race_and_missing_maps():
             await page.wait_for_function("document.querySelector('#map-status').textContent === 'Indoor map ready'")
             assert await page.evaluate("state.layers.data.departments.features.length") > 0
             assert '/api/catalog/stores/99001/map' not in requests  # lazy loading
+            await page.evaluate("setDrawer('directory', true)")  # store finder is a slide-out drawer
             await page.locator('#store-search').fill('99001')
             assert await page.locator('.store-result').count() == 1
             await page.locator('.store-result').click()
             await page.wait_for_function("state.currentStoreId === '99001' && document.querySelector('#map-status').textContent === 'Indoor map ready'")
             assert abs(await page.evaluate('state.map.getCenter().lng') + 86.7995) < .01
             assert await page.locator('.dept-label img').count() == 0  # escaped remote labels
+            await page.locator('#drawer-toggle').click()  # layers live in the slide-out drawer
             await page.locator('#layer-department').uncheck()
             assert not await page.evaluate("isLayerVisible('departments')")
             await page.locator('#layer-department').check()
             assert await page.evaluate("isLayerVisible('departments')")
             await page.locator('#layer-satellite').uncheck()
             assert await page.evaluate("state.map.getLayoutProperty('osm', 'visibility') === 'visible'")
+            await page.locator('#drawer-close').click()
+            await page.evaluate("setDrawer('directory', true)")  # store finder is a slide-out drawer
             await page.locator('#store-search').fill('')
             await page.locator('#state-filter').select_option('AL')
             assert await page.locator('.store-result').count() == 3
@@ -94,8 +98,10 @@ def test_frontend_switch_search_filters_layers_race_and_missing_maps():
             await page.wait_for_timeout(650)
             assert await page.evaluate('state.currentStoreId') == '99002'
             assert await page.evaluate('state.layers.data.departments.features.length') == 0
+            await page.evaluate("setDrawer('directory', true)")  # store finder is a slide-out drawer
             await page.locator('[data-store-id="99003"]').click()
             await page.wait_for_function("document.querySelector('#map-status').textContent === 'Indoor map failed'")
+            await page.evaluate("setDrawer('directory', true)")  # store finder is a slide-out drawer
             await page.locator('#state-filter').select_option('CT')
             await page.locator('[data-store-id="1665"]').click()
             await page.wait_for_function("document.querySelector('#map-status').textContent === 'Indoor map ready'")

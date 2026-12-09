@@ -270,6 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const wait = () => {
         if (!state.map) return window.setTimeout(wait, 100);
         state.map.addControl(new Store3dControl(), "top-left");
+        if (typeof addDrawerControl === "function") addDrawerControl();
     };
     wait();
 });

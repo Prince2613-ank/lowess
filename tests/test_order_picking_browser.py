@@ -238,6 +238,7 @@ def test_order_picking_routes_picks_and_persists():
             # 15. Existing controls still work.
             await page.locator('#ops-tab-inventory').click()
             assert await page.evaluate("state.map.getLayoutProperty('picking-route-line', 'visibility')") == 'none'
+            await page.locator('#drawer-toggle').click()  # layers live in the slide-out drawer
             await page.locator('#layer-department').uncheck()
             assert not await page.evaluate("isLayerVisible('departments')")
             await page.locator('#layer-department').check()
@@ -245,6 +246,7 @@ def test_order_picking_routes_picks_and_persists():
             assert await page.evaluate("state.map.getLayoutProperty('inventory-rack-fill', 'visibility')") == 'none'
             await page.locator('#layer-inventory').check()
             await page.locator('#inventory-search').fill('R-0001')
+            await page.locator('#drawer-close').click()
             assert await page.locator('.inventory-result').count() >= 1
             assert errors == []
             await browser.close()
