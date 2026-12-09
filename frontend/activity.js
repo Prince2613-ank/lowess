@@ -32,8 +32,6 @@ const activity = {
     error: "",
     generation: 0,
     weeks: 4,
-    showRacks: true,
-    showTraffic: true,
     toMap: null,
     layersReady: false,
     rackFids: new Set(),
@@ -110,10 +108,9 @@ function renderActivityMap() {
     ensureActivityLayers();
     if (!activity.layersReady) return;
     const show = activityActive() && activity.data && inventory.model;
-    // Racks stay neutral with "Rack picks" off, so occupancy colours never compete with the traffic heat.
     map.setLayoutProperty(ACTIVITY_RACK_LAYER, "visibility", show ? "visible" : "none");
-    map.setPaintProperty(ACTIVITY_RACK_LAYER, "fill-color", activity.showRacks ? activityRackColor() : ACTIVITY_NONE);
-    map.setLayoutProperty(ACTIVITY_HEAT_LAYER, "visibility", show && activity.showTraffic ? "visible" : "none");
+    map.setPaintProperty(ACTIVITY_RACK_LAYER, "fill-color", activityRackColor());
+    map.setLayoutProperty(ACTIVITY_HEAT_LAYER, "visibility", show ? "visible" : "none");
     if (show) inventory.legend?.setVisible(false);
     const next = new Set();
     if (show) {
@@ -283,8 +280,6 @@ function wireActivityPanel() {
     for (const button of document.querySelectorAll("#activity-period button")) {
         button.addEventListener("click", () => { activity.weeks = Number(button.dataset.weeks); refreshActivity(); });
     }
-    ac$("activity-show-racks").addEventListener("change", (event) => { activity.showRacks = event.target.checked; renderActivityMap(); });
-    ac$("activity-show-traffic").addEventListener("change", (event) => { activity.showTraffic = event.target.checked; renderActivityMap(); });
 }
 
 document.addEventListener("DOMContentLoaded", wireActivityPanel);

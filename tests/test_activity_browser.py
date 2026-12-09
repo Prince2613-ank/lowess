@@ -118,12 +118,6 @@ def test_activity_tab_heatmap_and_rankings():
             # Busiest racks are in the darkest class.
             assert await page.evaluate(f"activityClass(activity.rackTotals.get('{first}'))") == 5
 
-            # Layer switches; racks go neutral instead of falling back to occupancy colours.
-            await page.locator("#activity-show-traffic").uncheck()
-            assert await page.evaluate("state.map.getLayoutProperty('activity-traffic-heat', 'visibility')") == "none"
-            await page.locator("#activity-show-racks").uncheck()
-            assert await page.evaluate("state.map.getPaintProperty('activity-rack-fill', 'fill-color')") == "#eef2f7"
-
             # Leaving the tab hides both layers.
             await page.locator("#ops-tab-inventory").click()
             assert await page.evaluate("[state.map.getLayoutProperty('activity-rack-fill', 'visibility'), state.map.getLayoutProperty('activity-traffic-heat', 'visibility')]") == ["none", "none"]
